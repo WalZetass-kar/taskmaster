@@ -23,7 +23,6 @@ import { useNavigate } from "react-router";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import TaskDialog from "@/components/TaskDialog";
-import { PRIORITIES } from "@/convex/schema";
 
 const priorityColors: Record<string, string> = {
   urgent: "text-red-500 bg-red-50 dark:bg-red-500/10",
