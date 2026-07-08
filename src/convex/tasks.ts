@@ -201,9 +201,7 @@ export const getDailyActivity = query({
 
     const logs = await ctx.db
       .query("activityLogs")
-      .withIndex("by_user_created", (q) =>
-        q.eq("userId", user._id)
-      )
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
       .filter((q) => q.gte(q.field("_creationTime"), since))
       .collect();
 
@@ -239,7 +237,7 @@ export const getRecentActivity = query({
 
     const logs = await ctx.db
       .query("activityLogs")
-      .withIndex("by_user_created", (q) => q.eq("userId", user._id))
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
       .order("desc")
       .take(limit);
 

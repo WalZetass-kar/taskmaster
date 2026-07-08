@@ -128,8 +128,7 @@ const schema = defineSchema(
       details: v.optional(v.string()),
       taskId: v.optional(v.id("tasks")),
     })
-      .index("by_user", ["userId"])
-      .index("by_user_created", ["userId", "_creationTime"]),
+      .index("by_user", ["userId"]),
   },
   {
     schemaValidation: false,
