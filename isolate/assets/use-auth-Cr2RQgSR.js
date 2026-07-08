@@ -1,1 +1,0 @@
-import{a as o}from"./api-DEnzx3sC.js";import{h as e,u as r,i as a}from"./index-B2eh6raP.js";function h(){const{isLoading:i,isAuthenticated:t}=e(),s=r(o.users.currentUser),{signIn:n,signOut:u}=a();return{isLoading:i||s===void 0,isAuthenticated:t,user:s,signIn:n,signOut:u}}export{h as u};
