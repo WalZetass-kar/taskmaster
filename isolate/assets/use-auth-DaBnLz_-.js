@@ -1,0 +1,1 @@
+import{a as o}from"./api-uuzqsh-o.js";import{h as e,u as r,i as a}from"./index-HhME85BB.js";function h(){const{isLoading:i,isAuthenticated:t}=e(),s=r(o.users.currentUser),{signIn:n,signOut:u}=a();return{isLoading:i||s===void 0,isAuthenticated:t,user:s,signIn:n,signOut:u}}export{h as u};
