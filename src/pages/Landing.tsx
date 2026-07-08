@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
   BarChart3,
@@ -48,6 +48,8 @@ function Navbar() {
     });
   }
 
+  const closeMobile = () => setMobileMenu(false);
+
   return (
     <motion.nav
       initial={{ y: -20, opacity: 0 }}
@@ -74,21 +76,93 @@ function Navbar() {
           </div>
 
           <div className="flex items-center gap-3">
-            <Button variant="ghost" onClick={() => navigate("/auth")} className="hidden sm:flex">
+            <Button variant="ghost" onClick={() => { navigate("/auth"); closeMobile(); }} className="hidden sm:flex">
               Sign In
             </Button>
-            <Button onClick={() => navigate("/auth")} className="gap-2">
+            <Button onClick={() => { navigate("/auth"); closeMobile(); }} className="gap-2">
               Get Started <ArrowRight className="w-4 h-4" />
             </Button>
             <button
-              className="md:hidden p-2"
+              className="md:hidden p-2 relative z-50"
               onClick={() => setMobileMenu(!mobileMenu)}
+              aria-label="Toggle menu"
             >
               {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
       </div>
+
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {mobileMenu && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/40 z-40 md:hidden"
+              onClick={closeMobile}
+            />
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              className="fixed top-0 right-0 bottom-0 w-72 z-40 bg-white dark:bg-slate-900 border-l border-border shadow-2xl md:hidden"
+            >
+              <div className="pt-20 px-6">
+                <div className="space-y-2">
+                  <a
+                    href="#features"
+                    onClick={closeMobile}
+                    className="block px-4 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+                  >
+                    Features
+                  </a>
+                  <a
+                    href="#stats"
+                    onClick={closeMobile}
+                    className="block px-4 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+                  >
+                    Stats
+                  </a>
+                  <a
+                    href="#testimonials"
+                    onClick={closeMobile}
+                    className="block px-4 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+                  >
+                    Testimonials
+                  </a>
+                  <a
+                    href="#faq"
+                    onClick={closeMobile}
+                    className="block px-4 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+                  >
+                    FAQ
+                  </a>
+                </div>
+
+                <div className="border-t border-border mt-6 pt-6 space-y-3">
+                  <Button
+                    variant="outline"
+                    className="w-full justify-center"
+                    onClick={() => { navigate("/auth"); closeMobile(); }}
+                  >
+                    Sign In
+                  </Button>
+                  <Button
+                    className="w-full justify-center gap-2"
+                    onClick={() => { navigate("/auth"); closeMobile(); }}
+                  >
+                    Get Started <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </motion.nav>
   );
 }

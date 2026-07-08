@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { VlyToolbar } from "../vly-toolbar-readonly.tsx";
 import { InstrumentationProvider } from "@/instrumentation.tsx";
 import { ConvexAuthProvider } from "@convex-dev/auth/react";
-import { ConvexReactClient } from "convex/react";
+import { ConvexReactClient, useConvexAuth } from "convex/react";
 import { StrictMode, useEffect, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes, useLocation, Navigate } from "react-router";
@@ -65,9 +65,28 @@ function RouteSyncer() {
   return null;
 }
 
-// Protected route wrapper
+// Protected route wrapper - redirects to /auth if not authenticated
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  // The app uses Convex auth; we handle auth checks within each page
+  const { isLoading, isAuthenticated } = useConvexAuth();
+  const location = useLocation();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 rounded-xl task-gradient flex items-center justify-center">
+            <span className="text-white font-bold text-sm animate-pulse">T</span>
+          </div>
+          <div className="text-sm text-muted-foreground animate-pulse">Loading...</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" state={{ from: location }} replace />;
+  }
+
   return <>{children}</>;
 }
 

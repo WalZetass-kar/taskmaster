@@ -24,6 +24,7 @@ interface ChecklistItem {
 interface TaskDialogProps {
   onClose: () => void;
   initialData?: {
+    taskId?: unknown;
     title?: string;
     description?: string;
     priority?: string;
@@ -47,9 +48,12 @@ const categoryColors: Record<string, string> = {
 
 export default function TaskDialog({ onClose, initialData }: TaskDialogProps) {
   const createTask = useMutation(api.tasks.createTask);
+  const updateTask = useMutation(api.tasks.updateTask);
   const [loading, setLoading] = useState(false);
   const [checklists, setChecklists] = useState<ChecklistItem[]>([]);
   const [newChecklist, setNewChecklist] = useState("");
+
+  const isEditing = !!initialData?.taskId;
 
   const [form, setForm] = useState({
     title: initialData?.title || "",
@@ -71,21 +75,36 @@ export default function TaskDialog({ onClose, initialData }: TaskDialogProps) {
 
     setLoading(true);
     try {
-      await createTask({
-        title: form.title,
-        description: form.description || undefined,
-        priority: form.priority as any,
-        status: form.status as any,
-        category: form.category as any,
-        deadline: form.deadline || undefined,
-        color: form.color || undefined,
-        note: form.note || undefined,
-        checklists: checklists.length > 0 ? checklists : undefined,
-      });
-      toast.success("Task created successfully!");
+      if (isEditing && initialData?.taskId) {
+        await updateTask({
+          taskId: initialData.taskId as any,
+          title: form.title,
+          description: form.description || undefined,
+          priority: form.priority as any,
+          status: form.status as any,
+          category: form.category as any,
+          deadline: form.deadline || undefined,
+          color: form.color || undefined,
+          note: form.note || undefined,
+        });
+        toast.success("Task updated successfully!");
+      } else {
+        await createTask({
+          title: form.title,
+          description: form.description || undefined,
+          priority: form.priority as any,
+          status: form.status as any,
+          category: form.category as any,
+          deadline: form.deadline || undefined,
+          color: form.color || undefined,
+          note: form.note || undefined,
+          checklists: checklists.length > 0 ? checklists : undefined,
+        });
+        toast.success("Task created successfully!");
+      }
       onClose();
     } catch (error) {
-      toast.error("Failed to create task");
+      toast.error(isEditing ? "Failed to update task" : "Failed to create task");
       console.error(error);
     } finally {
       setLoading(false);
@@ -286,7 +305,7 @@ export default function TaskDialog({ onClose, initialData }: TaskDialogProps) {
           Cancel
         </Button>
         <Button type="submit" disabled={loading} className="gap-2">
-          {loading ? "Creating..." : "Create Task"}
+          {loading ? (isEditing ? "Saving..." : "Creating...") : (isEditing ? "Save Changes" : "Create Task")}
         </Button>
       </div>
     </form>

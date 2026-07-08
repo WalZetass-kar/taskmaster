@@ -137,7 +137,10 @@ export default function Tasks() {
             {tasks?.length ?? 0} task{(tasks?.length ?? 0) !== 1 ? "s" : ""}
           </p>
         </div>
-        <Button onClick={() => setTaskDialogOpen(true)} className="gap-2 rounded-xl">
+        <Button onClick={() => {
+          setEditingTask(null);
+          setTaskDialogOpen(true);
+        }} className="gap-2 rounded-xl">
           <Plus className="w-4 h-4" />
           New Task
         </Button>
@@ -273,13 +276,28 @@ export default function Tasks() {
         </AnimatePresence>
       </div>
 
-      {/* Create Task Dialog */}
-      <Dialog open={taskDialogOpen} onOpenChange={setTaskDialogOpen}>
+      {/* Task Dialog (Create/Edit) */}
+      <Dialog open={taskDialogOpen} onOpenChange={(open) => {
+        if (!open) { setEditingTask(null); setTaskDialogOpen(false); }
+      }}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Create New Task</DialogTitle>
+            <DialogTitle>{editingTask ? "Edit Task" : "Create New Task"}</DialogTitle>
           </DialogHeader>
-          <TaskDialog onClose={() => setTaskDialogOpen(false)} />
+          <TaskDialog
+            onClose={() => { setEditingTask(null); setTaskDialogOpen(false); }}
+            initialData={editingTask ? {
+              taskId: editingTask._id,
+              title: editingTask.title,
+              description: editingTask.description,
+              priority: editingTask.priority,
+              category: editingTask.category,
+              status: editingTask.status,
+              deadline: editingTask.deadline,
+              color: editingTask.color,
+              note: editingTask.note,
+            } : undefined}
+          />
         </DialogContent>
       </Dialog>
 
