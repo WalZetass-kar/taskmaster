@@ -75,6 +75,13 @@ export default defineConfig({
       'react-dom',
       'react-router',
       '@convex-dev/auth/react',
+      // Radix UI context packages - ensure proper React hook references in pre-bundling
+      '@radix-ui/react-context',
+      '@radix-ui/react-compose-refs',
+      '@radix-ui/react-collection',
+      '@radix-ui/react-popper',
+      '@radix-ui/react-menu',
+      '@radix-ui/react-roving-focus',
     ],
   },
   // Performance hints
