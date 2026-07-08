@@ -116,8 +116,12 @@
   * {
     @apply border-border outline-ring/50;
   }
+  *::selection {
+    @apply bg-primary/20 text-foreground;
+  }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    scroll-behavior: smooth;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading;
@@ -125,6 +129,28 @@
   button:not([disabled]),
   [role="button"]:not([disabled]) {
     cursor: pointer;
+  }
+  
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-muted-foreground/20 rounded-full hover:bg-muted-foreground/30 transition-colors;
+  }
+  
+  /* Focus ring consistency */
+  *:focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring/50;
+  }
+  
+  /* Smooth theme transitions */
+  *, *::before, *::after {
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
 }
 
@@ -141,13 +167,69 @@
   .dark .glass-card {
     @apply bg-slate-800/80 backdrop-blur-md border border-slate-700/50 shadow-md rounded-2xl;
   }
+  .glass-card-hover {
+    @apply glass-card hover:shadow-lg hover:border-primary/20 transition-all duration-300;
+  }
+  .dark .glass-card-hover {
+    @apply glass-card hover:shadow-lg hover:border-primary/20;
+  }
   .task-gradient {
     background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #06B6D4 100%);
+  }
+  .task-gradient-soft {
+    background: linear-gradient(135deg, rgba(79,70,229,0.1) 0%, rgba(124,58,237,0.08) 50%, rgba(6,182,212,0.08) 100%);
   }
   .text-gradient {
     background: linear-gradient(135deg, #4F46E5 0%, #06B6D4 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+  }
+  
+  /* Animation utilities */
+  .animate-in {
+    animation: fadeInUp 0.5s ease forwards;
+  }
+  .animate-in-delay-1 {
+    animation-delay: 0.1s;
+  }
+  .animate-in-delay-2 {
+    animation-delay: 0.2s;
+  }
+  .animate-in-delay-3 {
+    animation-delay: 0.3s;
+  }
+  
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+  .animate-pulse-soft {
+    animation: pulse-soft 2s ease-in-out infinite;
+  }
+  
+  /* Line clamp utilities */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 }

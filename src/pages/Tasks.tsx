@@ -23,7 +23,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -37,11 +36,11 @@ import {
   PinOff,
   Plus,
   Search,
-  Archive,
   Trash2,
   Calendar,
   ArrowUpDown,
   Filter,
+  ListChecks,
 } from "lucide-react";
 import { toast } from "sonner";
 import TaskDialog from "@/components/TaskDialog";
@@ -62,6 +61,13 @@ const categoryConfig: Record<string, { label: string; color: string }> = {
   finance: { label: "Finance", color: "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300" },
   health: { label: "Health", color: "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300" },
   other: { label: "Other", color: "bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300" },
+};
+
+const taskCardVariants = {
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, x: -20 },
+  hover: { y: -2, transition: { duration: 0.2 } },
 };
 
 export default function Tasks() {
@@ -123,44 +129,64 @@ export default function Tasks() {
     }
   };
 
-  // Separate pinned and unpinned tasks
   const pinnedTasks = tasks?.filter((t) => t.isPinned) ?? [];
   const unpinnedTasks = tasks?.filter((t) => !t.isPinned) ?? [];
+
+  const clearFilters = () => {
+    setSearch("");
+    setStatusFilter("all");
+    setPriorityFilter("all");
+    setCategoryFilter("all");
+    setSortBy("newest");
+  };
+
+  const hasActiveFilters = statusFilter !== "all" || priorityFilter !== "all" || categoryFilter !== "all" || search;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-20">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-bold">My Tasks</h1>
+          <h1 className="font-heading text-2xl sm:text-3xl font-bold">My Tasks</h1>
           <p className="text-muted-foreground text-sm mt-1">
             {tasks?.length ?? 0} task{(tasks?.length ?? 0) !== 1 ? "s" : ""}
           </p>
         </div>
-        <Button onClick={() => {
-          setEditingTask(null);
-          setTaskDialogOpen(true);
-        }} className="gap-2 rounded-xl">
+        <Button
+          onClick={() => {
+            setEditingTask(null);
+            setTaskDialogOpen(true);
+          }}
+          className="gap-2 rounded-xl w-full sm:w-auto"
+        >
           <Plus className="w-4 h-4" />
           New Task
         </Button>
       </div>
 
       {/* Filters */}
-      <div className="glass-card p-4 space-y-4">
+      <div className="glass-card p-4 sm:p-5 space-y-4">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search tasks..."
-            className="pl-9"
+            placeholder="Search tasks by title or description..."
+            className="pl-9 h-10 rounded-xl bg-muted/50 focus:bg-background transition-all"
           />
+          {search && (
+            <button
+              onClick={() => setSearch("")}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <span className="text-sm">&times;</span>
+            </button>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[130px] h-8 text-xs">
-              <Filter className="w-3 h-3 mr-1" />
+            <SelectTrigger className="w-[130px] h-8 text-xs rounded-lg">
+              <Filter className="w-3 h-3 mr-1 shrink-0" />
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -173,8 +199,8 @@ export default function Tasks() {
           </Select>
 
           <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-            <SelectTrigger className="w-[130px] h-8 text-xs">
-              <Flag className="w-3 h-3 mr-1" />
+            <SelectTrigger className="w-[130px] h-8 text-xs rounded-lg">
+              <Flag className="w-3 h-3 mr-1 shrink-0" />
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -187,8 +213,9 @@ export default function Tasks() {
           </Select>
 
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="w-[130px] h-8 text-xs">
-              <SelectValue placeholder="Category" />
+            <SelectTrigger className="w-[130px] h-8 text-xs rounded-lg">
+              <ListChecks className="w-3 h-3 mr-1 shrink-0" />
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Categories</SelectItem>
@@ -203,8 +230,8 @@ export default function Tasks() {
           </Select>
 
           <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="w-[130px] h-8 text-xs">
-              <ArrowUpDown className="w-3 h-3 mr-1" />
+            <SelectTrigger className="w-[130px] h-8 text-xs rounded-lg">
+              <ArrowUpDown className="w-3 h-3 mr-1 shrink-0" />
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -213,6 +240,17 @@ export default function Tasks() {
               <SelectItem value="title">Name</SelectItem>
             </SelectContent>
           </Select>
+
+          {hasActiveFilters && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearFilters}
+              className="h-8 text-xs rounded-lg text-muted-foreground hover:text-foreground"
+            >
+              Clear filters
+            </Button>
+          )}
         </div>
       </div>
 
@@ -220,45 +258,72 @@ export default function Tasks() {
       {pinnedTasks.length > 0 && (
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <Pin className="w-4 h-4 text-primary" />
-            <span className="text-sm font-medium text-muted-foreground">Pinned</span>
+            <Pin className="w-4 h-4 text-primary fill-primary" />
+            <span className="text-sm font-medium text-muted-foreground">
+              Pinned ({pinnedTasks.length})
+            </span>
           </div>
-          <AnimatePresence>
-            {pinnedTasks.map((task) => (
-              <TaskCard
-                key={task._id}
-                task={task}
-                onToggleComplete={handleToggleComplete}
-                onTogglePin={handleTogglePin}
-                onDelete={handleDelete}
-                onDuplicate={handleDuplicate}
-                onEdit={() => setEditingTask(task)}
-              />
-            ))}
-          </AnimatePresence>
+          <div className="space-y-2">
+            <AnimatePresence mode="popLayout">
+              {pinnedTasks.map((task) => (
+                <TaskCard
+                  key={task._id}
+                  task={task}
+                  onToggleComplete={handleToggleComplete}
+                  onTogglePin={handleTogglePin}
+                  onDelete={handleDelete}
+                  onDuplicate={handleDuplicate}
+                  onEdit={() => setEditingTask(task)}
+                />
+              ))}
+            </AnimatePresence>
+          </div>
         </div>
       )}
 
       {/* All Tasks */}
       <div className="space-y-2">
-        <AnimatePresence>
+        {pinnedTasks.length > 0 && unpinnedTasks.length > 0 && (
+          <div className="flex items-center gap-2 mb-3 mt-6">
+            <ListChecks className="w-4 h-4 text-muted-foreground" />
+            <span className="text-sm font-medium text-muted-foreground">
+              All Tasks ({unpinnedTasks.length})
+            </span>
+          </div>
+        )}
+        <AnimatePresence mode="popLayout">
           {unpinnedTasks.length === 0 && pinnedTasks.length === 0 ? (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="text-center py-16"
+              className="text-center py-16 sm:py-20"
             >
               <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-4">
                 <CheckCircle2 className="w-8 h-8 text-muted-foreground" />
               </div>
-              <h3 className="font-heading font-semibold mb-1">No tasks yet</h3>
-              <p className="text-sm text-muted-foreground mb-4">
-                Create your first task to get started
+              <h3 className="font-heading font-semibold mb-1 text-lg">
+                {hasActiveFilters ? "No matching tasks" : "No tasks yet"}
+              </h3>
+              <p className="text-sm text-muted-foreground mb-6 max-w-xs mx-auto">
+                {hasActiveFilters
+                  ? "Try adjusting your search or filters"
+                  : "Create your first task to get started"}
               </p>
-              <Button onClick={() => setTaskDialogOpen(true)} variant="outline" className="gap-2">
-                <Plus className="w-4 h-4" />
-                Create Task
-              </Button>
+              {hasActiveFilters ? (
+                <Button onClick={clearFilters} variant="outline" className="gap-2 rounded-xl">
+                  <Filter className="w-4 h-4" />
+                  Clear Filters
+                </Button>
+              ) : (
+                <Button
+                  onClick={() => setTaskDialogOpen(true)}
+                  variant="outline"
+                  className="gap-2 rounded-xl"
+                >
+                  <Plus className="w-4 h-4" />
+                  Create Task
+                </Button>
+              )}
             </motion.div>
           ) : (
             unpinnedTasks.map((task) => (
@@ -280,9 +345,11 @@ export default function Tasks() {
       <Dialog open={taskDialogOpen} onOpenChange={(open) => {
         if (!open) { setEditingTask(null); setTaskDialogOpen(false); }
       }}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg rounded-2xl">
           <DialogHeader>
-            <DialogTitle>{editingTask ? "Edit Task" : "Create New Task"}</DialogTitle>
+            <DialogTitle className="font-heading">
+              {editingTask ? "Edit Task" : "Create New Task"}
+            </DialogTitle>
           </DialogHeader>
           <TaskDialog
             onClose={() => { setEditingTask(null); setTaskDialogOpen(false); }}
@@ -305,8 +372,11 @@ export default function Tasks() {
       <motion.button
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
+        initial={{ scale: 0, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
         onClick={() => setTaskDialogOpen(true)}
-        className="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-2xl task-gradient shadow-xl shadow-primary/30 flex items-center justify-center text-white hover:shadow-primary/40 transition-shadow lg:hidden"
+        className="fixed bottom-20 right-6 z-40 w-14 h-14 rounded-2xl task-gradient shadow-xl shadow-primary/30 flex items-center justify-center text-white hover:shadow-primary/40 transition-all duration-300 lg:hidden"
+        aria-label="Create new task"
       >
         <Plus className="w-6 h-6" />
       </motion.button>
@@ -335,22 +405,38 @@ function TaskCard({
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      whileHover={{ y: -1 }}
+      variants={taskCardVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      whileHover="hover"
       className={cn(
-        "flex items-start gap-4 p-4 rounded-2xl border border-border bg-card hover:shadow-md transition-all duration-200 group",
+        "flex items-start gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl border border-border bg-card hover:shadow-lg hover:border-primary/20 transition-all duration-200 group relative overflow-hidden",
         task.isCompleted && "opacity-60"
       )}
     >
+      {/* Left accent bar */}
+      <div
+        className={cn(
+          "absolute left-0 top-2 bottom-2 w-1 rounded-full",
+          task.isCompleted ? "bg-green-500" : priority.dot
+        )}
+      />
+
       {/* Checkbox */}
       <button
         onClick={() => onToggleComplete(task._id)}
-        className="mt-1 shrink-0"
+        className="mt-0.5 shrink-0 ml-2"
+        aria-label={task.isCompleted ? "Mark as incomplete" : "Mark as complete"}
       >
         {task.isCompleted ? (
-          <CheckCircle2 className="w-5 h-5 text-green-500" />
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", stiffness: 300 }}
+          >
+            <CheckCircle2 className="w-5 h-5 text-green-500" />
+          </motion.div>
         ) : (
           <Circle className="w-5 h-5 text-muted-foreground hover:text-primary transition-colors" />
         )}
@@ -361,14 +447,14 @@ function TaskCard({
         <div className="flex items-center gap-2 mb-1">
           <span
             className={cn(
-              "text-sm font-medium",
+              "text-sm sm:text-base font-medium leading-snug",
               task.isCompleted && "line-through text-muted-foreground"
             )}
           >
             {task.title}
           </span>
           {task.isPinned && (
-            <Pin className="w-3 h-3 text-primary fill-primary" />
+            <Pin className="w-3 h-3 text-primary fill-primary shrink-0" />
           )}
         </div>
 
@@ -378,15 +464,15 @@ function TaskCard({
           </p>
         )}
 
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className={cn("text-xs px-2 py-0.5 rounded-full font-medium", priority.color)}>
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <span className={cn("text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-medium", priority.color)}>
             {priority.label}
           </span>
-          <span className={cn("text-xs px-2 py-0.5 rounded-full", category.color)}>
+          <span className={cn("text-[10px] sm:text-xs px-2 py-0.5 rounded-full", category.color)}>
             {category.label}
           </span>
           {task.deadline && (
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1 text-[10px] sm:text-xs text-muted-foreground">
               <Calendar className="w-3 h-3" />
               {new Date(task.deadline).toLocaleDateString("en-US", {
                 month: "short",
@@ -398,35 +484,45 @@ function TaskCard({
       </div>
 
       {/* Actions */}
-      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200 sm:opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="w-8 h-8">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="w-8 h-8 rounded-lg hover:bg-accent/50"
+            >
               <MoreHorizontal className="w-4 h-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-40">
-            <DropdownMenuItem onClick={onEdit} className="cursor-pointer">
-              <Pencil className="mr-2 w-4 h-4" />
+          <DropdownMenuContent align="end" className="w-44 rounded-xl">
+            <DropdownMenuItem onClick={onEdit} className="cursor-pointer py-2.5 rounded-lg mx-1">
+              <Pencil className="mr-3 w-4 h-4" />
               Edit
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onTogglePin(task._id, task.isPinned)} className="cursor-pointer">
+            <DropdownMenuItem
+              onClick={() => onTogglePin(task._id, task.isPinned)}
+              className="cursor-pointer py-2.5 rounded-lg mx-1"
+            >
               {task.isPinned ? (
-                <><PinOff className="mr-2 w-4 h-4" /> Unpin</>
+                <><PinOff className="mr-3 w-4 h-4" /> Unpin</>
               ) : (
-                <><Pin className="mr-2 w-4 h-4" /> Pin</>
+                <><Pin className="mr-3 w-4 h-4" /> Pin</>
               )}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onDuplicate(task._id)} className="cursor-pointer">
-              <Copy className="mr-2 w-4 h-4" />
+            <DropdownMenuItem
+              onClick={() => onDuplicate(task._id)}
+              className="cursor-pointer py-2.5 rounded-lg mx-1"
+            >
+              <Copy className="mr-3 w-4 h-4" />
               Duplicate
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => onDelete(task._id)}
-              className="cursor-pointer text-destructive focus:text-destructive"
+              className="cursor-pointer py-2.5 rounded-lg mx-1 text-destructive focus:text-destructive"
             >
-              <Trash2 className="mr-2 w-4 h-4" />
+              <Trash2 className="mr-3 w-4 h-4" />
               Delete
             </DropdownMenuItem>
           </DropdownMenuContent>
